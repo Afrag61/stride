@@ -9,6 +9,8 @@ import Footer from "@/Modules/Footer";
 import { Suspense } from "react";
 import ScrollIndicator from "@/components/UI/ScrollIndicator";
 
+import { Analytics } from "@vercel/analytics/next";
+
 const inter = Inter({
     variable: "--font-inter",
     subsets: ["latin"],
@@ -72,6 +74,7 @@ export default function RootLayout({
                     <Footer />
                     <ScrollIndicator />
                 </Providers>
+                <Analytics />
             </body>
         </html>
     );
