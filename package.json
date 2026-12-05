@@ -9,6 +9,7 @@
         "start": "next start",
         "lint": "eslint"
     },
+    "packageManager": "pnpm@12.5.1",
     "dependencies": {
         "@emailjs/nodejs": "^5.0.2",
         "@gsap/react": "^2.1.2",
