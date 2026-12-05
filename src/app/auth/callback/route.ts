@@ -1,17 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
-
-const getSafeRedirect = (redirectTo: string | null) => {
-    if (
-        redirectTo &&
-        redirectTo.startsWith("/") &&
-        !redirectTo.startsWith("//")
-    ) {
-        return redirectTo;
-    }
-    return "/";
-};
+import { getSafeRedirect } from "@/lib/safeRedirect";
 
 export async function GET(request: Request) {
     const { searchParams, origin } = new URL(request.url);

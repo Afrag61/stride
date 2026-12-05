@@ -8,7 +8,6 @@ import { addToWishlist, removeFromWishlist } from "@/Modules/Wishlist/actions";
 import { useCart } from "@/Modules/Cart/hooks/useCart";
 import { useOptimistic, useState, useTransition } from "react";
 import toast from "react-hot-toast";
-import { useRouter, usePathname } from "next/navigation";
 import { useAuth } from "@/Modules/Auth/hooks/useAuth";
 import { useAuthGatedAction } from "@/Modules/Auth/hooks/useAuthGatedAction";
 
@@ -29,9 +28,6 @@ const ProductItem: React.FC<TProduct> = ({
     const { handleAddToCart } = useCart();
     const { isAuthenticated } = useAuth();
 
-    const router = useRouter();
-    const pathname = usePathname();
-
     const [isLiked, setIsLiked] = useState(isFavorite);
     const [optimisticIsLiked, toggleOptimisticLike] = useOptimistic(
         isLiked,
@@ -41,6 +37,7 @@ const ProductItem: React.FC<TProduct> = ({
     const guardCart = useAuthGatedAction<TCartItem>({
         isAuthenticated,
         type: TActionType.ADD_TO_CART,
+        matchId: id,
         run: handleAddToCart,
         signInMessage: "Please sign in to add items to your cart",
     });
@@ -84,7 +81,11 @@ const ProductItem: React.FC<TProduct> = ({
     const guardWishlist = useAuthGatedAction<{ productId: number }>({
         isAuthenticated,
         type: TActionType.ADD_TO_WISHLIST,
+        matchId: id,
         run: ({ productId }) => handleLike(productId),
+        replay: ({ productId }) => {
+            if (!isLiked) handleLike(productId);
+        },
         signInMessage: "Please sign in to add items to your wishlist",
     });
 

@@ -1,11 +1,6 @@
-const COOKIE_NAME = "next_redirect";
+import { getSafeRedirect } from "@/lib/safeRedirect";
 
-const getSafeRedirect = (value: string | null) => {
-    if (value && value.startsWith("/") && !value.startsWith("//")) {
-        return value;
-    }
-    return "/";
-};
+const COOKIE_NAME = "next_redirect";
 
 export const setStoredRedirect = (value: string) => {
     if (typeof document === "undefined") return;
@@ -17,7 +12,7 @@ export const setStoredRedirect = (value: string) => {
     return;
 };
 
-export const getStoredRedirect = (): string => {
+const getStoredRedirect = (): string => {
     if (typeof document === "undefined") return "/";
 
     const match = document.cookie.match(
@@ -29,7 +24,7 @@ export const getStoredRedirect = (): string => {
     return getSafeRedirect(value);
 };
 
-export const clearStoredRedirect = () => {
+const clearStoredRedirect = () => {
     if (typeof document === "undefined") return;
     document.cookie = `${COOKIE_NAME}=; path=/; max-age=0`;
 };

@@ -1,6 +1,5 @@
 "use client";
 
-import { useAuth } from "../hooks/useAuth";
 import { useEffect } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { toast } from "react-hot-toast";
@@ -17,6 +16,7 @@ interface Options<P> {
     type: TActionType;
     matchId?: string | number;
     run: (payload: P) => void;
+    replay?: (payload: P) => void;
     signInMessage?: string;
 }
 
@@ -26,6 +26,7 @@ export const useAuthGatedAction = <P>({
     run,
     matchId,
     signInMessage,
+    replay,
 }: Options<P>) => {
     const router = useRouter();
     const pathname = usePathname();
@@ -37,13 +38,15 @@ export const useAuthGatedAction = <P>({
 
         if (!pendingAction || pendingAction.type !== type) return;
 
-        const pendingId = pendingAction.payload.productId;
-
-        if (matchId !== undefined && pendingId !== matchId) return;
-
-        run(pendingAction.payload as P);
+        if (
+            matchId !== undefined &&
+            pendingAction.payload.productId !== matchId
+        )
+            return;
 
         clearPendingAction();
+
+        (replay ?? run)(pendingAction.payload as P);
     }, [isAuthenticated]);
 
     const guard = (payload: P) => {

@@ -35,6 +35,7 @@ const ProductDetails: React.FC<Props> = ({ product }) => {
     const guardCart = useAuthGatedAction<TCartItem>({
         isAuthenticated,
         type: TActionType.ADD_TO_CART,
+        matchId: product.id,
         run: handleAddToCart,
         signInMessage: "Please sign in to add items to your cart",
     });
@@ -78,7 +79,11 @@ const ProductDetails: React.FC<Props> = ({ product }) => {
     const guardWishlist = useAuthGatedAction<{ productId: number }>({
         isAuthenticated,
         type: TActionType.ADD_TO_WISHLIST,
+        matchId: product.id,
         run: (payload) => handleWishList(payload.productId),
+        replay: (payload) => {
+            if (!isLiked) handleWishList(payload.productId);
+        },
         signInMessage: "Please sign in to add items to your wishlist",
     });
 
