@@ -1,6 +1,6 @@
 "use client";
 
-import { AuthError, type User } from "@supabase/supabase-js";
+import { type AuthError, type User } from "@supabase/supabase-js";
 import { createContext, useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase/client";
@@ -60,7 +60,7 @@ const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
                 setError(error);
             }
 
-            setUser(session?.user || null);
+            setUser(session?.user ?? null);
             setIsLoading(false);
         })();
 
