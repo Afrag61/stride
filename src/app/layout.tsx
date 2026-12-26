@@ -8,7 +8,7 @@ import Header from "@/Modules/Header";
 import Footer from "@/Modules/Footer";
 import { Suspense } from "react";
 import ScrollIndicator from "@/components/UI/ScrollIndicator";
-import { WinterThemeProvider } from "@/components/UI/WinterTheme";
+import { FrostyEdge, WinterThemeProvider } from "@/components/UI/WinterTheme";
 
 import { Analytics } from "@vercel/analytics/next";
 
@@ -71,6 +71,7 @@ export default function RootLayout({
                 <div id="modal-root"></div>
                 <Providers>
                     <WinterThemeProvider>
+                        <FrostyEdge />
                         <Header />
                         <main>{children}</main>
                         <Footer />

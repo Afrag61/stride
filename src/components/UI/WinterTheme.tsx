@@ -1,6 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import {
+    createContext,
+    useContext,
+    useEffect,
+    useRef,
+    useState,
+    type ReactNode,
+} from "react";
 import { Snowflake } from "lucide-react";
 
 /**
@@ -9,11 +16,13 @@ import { Snowflake } from "lucide-react";
  * snow crystals mixed in among the round ones. No accumulated snow
  * anywhere; the existing design, colors, and layout are unchanged.
  */
+const WinterThemeContext = createContext(true);
+
 export function WinterThemeProvider({ children }: { children: ReactNode }) {
     const [enabled, setEnabled] = useState(true);
 
     return (
-        <>
+        <WinterThemeContext.Provider value={enabled}>
             {children}
             {enabled && <FallingSnow />}
             <button
@@ -26,7 +35,24 @@ export function WinterThemeProvider({ children }: { children: ReactNode }) {
                 <Snowflake className="h-4 w-4" />
                 Winter {enabled ? "On" : "Off"}
             </button>
-        </>
+        </WinterThemeContext.Provider>
+    );
+}
+
+/**
+ * Temporary Christmas decoration: a frosty edge around the whole
+ * viewport. Rendered once in the root layout; remove that one line
+ * (and this component) to take it away. Follows the winter toggle,
+ * so turning the theme off removes it too.
+ */
+export function FrostyEdge() {
+    const enabled = useContext(WinterThemeContext);
+    if (!enabled) return null;
+    return (
+        <div
+            aria-hidden="true"
+            className="pointer-events-none fixed inset-0 z-50 shadow-[inset_0_0_20px_3px_rgba(150,205,255,0.8)]"
+        />
     );
 }
 
