@@ -3,6 +3,7 @@ import { HiArrowLongRight } from "react-icons/hi2";
 import { IoStar } from "react-icons/io5";
 import { Check, RefreshCcw, ArrowDown, Zap } from "lucide-react";
 import Image from "next/image";
+import { SnowCap } from "@/components/UI/WinterTheme";
 
 const Hero = () => {
     return (
@@ -86,6 +87,7 @@ const Hero = () => {
                     {/* Image */}
                     <div className="relative">
                         <div className="relative z-10 -rotate-5 animate-float">
+                            <SnowCap r={12} t={14} dropCount={11} />
                             <Image
                                 src="https://fkdikqcjcslclsyodcog.supabase.co/storage/v1/object/public/products_images/hero.jpeg"
                                 alt="Featured sneaker"
