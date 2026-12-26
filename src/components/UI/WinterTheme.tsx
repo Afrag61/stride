@@ -49,41 +49,28 @@ function WinterToggle() {
     );
 }
 
-/** Reserves space above the announcement bar so its snow cap is not clipped. */
-export function WinterTopSpacer() {
-    const { enabled } = useWinterTheme();
-    if (!enabled) return null;
-    return <div aria-hidden="true" className="h-7 bg-background" />;
-}
-
 /**
- * Announcement bar shell: while the winter theme is on it reserves space
- * above the bar for the cap and extra top padding so the frozen droplets
- * never cut into the text; while off it renders exactly like the original.
+ * Announcement bar shell: keeps the bar's original height and text
+ * position (py-2) with no space reserved above it. The snow cap overlays
+ * the inside of the bar's top edge with short frozen droplets behind the
+ * text, so nothing is clipped and the text is never cut.
  */
 export function WinterAnnouncementBar({ children }: { children: ReactNode }) {
-    const { enabled } = useWinterTheme();
     return (
-        <>
-            <WinterTopSpacer />
-            <div
-                className={`relative bg-linear-to-r from-primary-600 to-primary-500 text-center text-sm font-medium text-white ${
-                    enabled ? "pb-3 pt-8" : "py-2"
-                }`}
-            >
-                <SnowCap
-                    r={0}
-                    t={16}
-                    svgHeight={30}
-                    dropCount={22}
-                    minDropLength={9}
-                    maxDropLength={26}
-                    minDropHalfWidth={2.6}
-                    maxDropHalfWidth={4.6}
-                />
-                {children}
-            </div>
-        </>
+        <div className="relative bg-linear-to-r from-primary-600 to-primary-500 py-2 text-center text-sm font-medium text-white">
+            <SnowCap
+                r={0}
+                t={7}
+                topOffset={10}
+                svgHeight={20}
+                dropCount={20}
+                minDropLength={3}
+                maxDropLength={6}
+                minDropHalfWidth={1.8}
+                maxDropHalfWidth={3}
+            />
+            <span className="relative z-20">{children}</span>
+        </div>
     );
 }
 
@@ -123,6 +110,8 @@ type SnowCapProps = {
     maxDropHalfWidth?: number;
     /** SVG height override; needed when r is 0 so droplets are not clipped. */
     svgHeight?: number;
+    /** Pushes the cap down inside the element's top edge instead of above it. */
+    topOffset?: number;
 };
 
 /**
@@ -139,6 +128,7 @@ export function SnowCap({
     minDropHalfWidth = 1.8,
     maxDropHalfWidth = 3.6,
     svgHeight,
+    topOffset = 0,
 }: SnowCapProps) {
     const { enabled } = useWinterTheme();
     const svgRef = useRef<SVGSVGElement>(null);
@@ -178,8 +168,8 @@ export function SnowCap({
         <svg
             ref={svgRef}
             aria-hidden="true"
-            className="pointer-events-none absolute left-0 top-0 z-10 w-full overflow-visible [filter:drop-shadow(0_3px_3px_rgba(0,0,0,0.25))]"
-            style={{ height: svgHeight ?? r }}
+            className="pointer-events-none absolute left-0 z-10 w-full overflow-visible [filter:drop-shadow(0_3px_3px_rgba(0,0,0,0.25))]"
+            style={{ height: svgHeight ?? r, top: topOffset }}
         >
             <defs>
                 <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
