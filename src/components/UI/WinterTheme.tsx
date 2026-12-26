@@ -51,7 +51,7 @@ export function FrostyEdge() {
     return (
         <div
             aria-hidden="true"
-            className="pointer-events-none fixed inset-0 z-[2147483647] shadow-[inset_0_0_20px_3px_rgba(150,205,255,0.8)]"
+            className="pointer-events-none fixed inset-0 z-[2147483647] shadow-[inset_0_0_28px_6px_rgba(70,160,255,0.95),inset_0_0_8px_2px_rgba(56,189,248,0.9)]"
         />
     );
 }
