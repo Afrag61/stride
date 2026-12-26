@@ -10,7 +10,6 @@ import { useOptimistic, useState, useTransition } from "react";
 import toast from "react-hot-toast";
 import { useAuth } from "@/Modules/Auth/hooks/useAuth";
 import { useAuthGatedAction } from "@/Modules/Auth/hooks/useAuthGatedAction";
-import { SnowCap } from "@/components/UI/WinterTheme";
 
 const ProductItem: React.FC<TProduct> = ({
     id,
@@ -110,9 +109,7 @@ const ProductItem: React.FC<TProduct> = ({
     return (
         <div className="group relative">
             {/* Image Container */}
-            <div className="relative">
-                <SnowCap r={16} t={10} dropCount={7} />
-                <Link
+            <Link
                 href={`/products/${id}`}
                 className="block overflow-hidden rounded-2xl bg-gray-100 dark:bg-gray-800"
             >
@@ -126,7 +123,7 @@ const ProductItem: React.FC<TProduct> = ({
                         loading="lazy"
                     />
                     {/* Badges */}
-                    <div className="absolute left-3 top-3 z-20 flex flex-col gap-2">
+                    <div className="absolute left-3 top-3 flex flex-col gap-2">
                         {discount > 0 && (
                             <span className="w-fit rounded-full bg-primary-500 px-2.5 py-1 text-xs font-bold text-white">
                                 -{discount}%
@@ -165,8 +162,7 @@ const ProductItem: React.FC<TProduct> = ({
                         </button>
                     </div>
                 </div>
-                </Link>
-            </div>
+            </Link>
             <div className="lg:hidden my-4 flex gap-2 transition-all duration-300">
                 <button
                     onClick={handleCart}
