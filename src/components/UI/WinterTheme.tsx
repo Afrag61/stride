@@ -49,10 +49,28 @@ export function FrostyEdge() {
     const enabled = useContext(WinterThemeContext);
     if (!enabled) return null;
     return (
-        <div
-            aria-hidden="true"
-            className="pointer-events-none fixed inset-0 z-[2147483647] shadow-[inset_0_0_28px_6px_rgba(70,160,255,0.95),inset_0_0_8px_2px_rgba(56,189,248,0.9)]"
-        />
+        <>
+            <style>{`
+                @keyframes frosty-edge-cycle {
+                    0%, 12.5% { opacity: 0; }
+                    50%, 62.5% { opacity: 1; }
+                    100% { opacity: 0; }
+                }
+                .frosty-edge {
+                    animation: frosty-edge-cycle 16s ease-in-out infinite;
+                }
+                @media (prefers-reduced-motion: reduce) {
+                    .frosty-edge {
+                        animation: none;
+                        opacity: 0.55;
+                    }
+                }
+            `}</style>
+            <div
+                aria-hidden="true"
+                className="frosty-edge pointer-events-none fixed inset-0 z-[2147483647] shadow-[inset_0_0_28px_6px_rgba(70,160,255,0.95),inset_0_0_8px_2px_rgba(56,189,248,0.9)]"
+            />
+        </>
     );
 }
 
