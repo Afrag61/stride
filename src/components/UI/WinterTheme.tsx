@@ -5,8 +5,9 @@ import { Snowflake } from "lucide-react";
 
 /**
  * Winter theme: light falling snow across the whole site, with a simple
- * on/off toggle (default on). No accumulated snow anywhere; the existing
- * design, colors, and layout are unchanged.
+ * on/off toggle (default on). About a third of the flakes are hexagonal
+ * snow crystals mixed in among the round ones. No accumulated snow
+ * anywhere; the existing design, colors, and layout are unchanged.
  */
 export function WinterThemeProvider({ children }: { children: ReactNode }) {
     const [enabled, setEnabled] = useState(true);
@@ -38,7 +39,48 @@ type Flake = {
     sway: number;
     opacity: number;
     squash: number;
+    crystal: boolean;
+    rotation: number;
+    spin: number;
 };
+
+/**
+ * One hexagonal snow crystal as a unit-radius path, built once and reused
+ * for every crystal flake: six symmetric arms, each with two pairs of
+ * small branches, around a tiny hexagon center.
+ */
+function crystalPath(): Path2D {
+    const path = new Path2D();
+    for (let arm = 0; arm < 6; arm++) {
+        const angle = (arm * Math.PI) / 3;
+        const dx = Math.cos(angle);
+        const dy = Math.sin(angle);
+        path.moveTo(0, 0);
+        path.lineTo(dx, dy);
+        for (const [at, length] of [
+            [0.52, 0.34],
+            [0.78, 0.22],
+        ] as const) {
+            for (const side of [-1, 1]) {
+                const branchAngle = angle + (side * Math.PI) / 3;
+                path.moveTo(dx * at, dy * at);
+                path.lineTo(
+                    dx * at + Math.cos(branchAngle) * length,
+                    dy * at + Math.sin(branchAngle) * length,
+                );
+            }
+        }
+    }
+    for (let corner = 0; corner < 6; corner++) {
+        const angle = (corner * Math.PI) / 3 + Math.PI / 6;
+        const x = Math.cos(angle) * 0.16;
+        const y = Math.sin(angle) * 0.16;
+        if (corner === 0) path.moveTo(x, y);
+        else path.lineTo(x, y);
+    }
+    path.closePath();
+    return path;
+}
 
 function FallingSnow() {
     const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -60,16 +102,21 @@ function FallingSnow() {
         let height = window.innerHeight;
         let raf = 0;
 
-        const makeFlake = (anywhere: boolean): Flake => ({
+        const crystal = crystalPath();
+        const makeFlake = (anywhere: boolean, isCrystal: boolean): Flake => ({
             x: Math.random() * width,
-            y: anywhere ? Math.random() * height : -6,
-            radius: random(1.5, 2.75),
+            y: anywhere ? Math.random() * height : -10,
+            // Crystals are 8-14px across so the shape reads; dots 3-5.5px.
+            radius: isCrystal ? random(4, 7) : random(1.5, 2.75),
             // 7-14 seconds to fall one screen height.
             speed: height / (random(7, 14) * 60),
             phase: Math.random() * Math.PI * 2,
             sway: random(0.05, 0.22),
-            opacity: random(0.35, 0.75),
+            opacity: isCrystal ? random(0.55, 0.9) : random(0.35, 0.75),
             squash: random(0.65, 1.25),
+            crystal: isCrystal,
+            rotation: Math.random() * Math.PI * 2,
+            spin: random(-0.0015, 0.0015),
         });
 
         let flakes: Flake[] = [];
@@ -78,7 +125,10 @@ function FallingSnow() {
             height = window.innerHeight;
             canvas.width = width;
             canvas.height = height;
-            flakes = Array.from({ length: 30 }, () => makeFlake(true));
+            // Roughly a third of the flakes are hexagonal crystals.
+            flakes = Array.from({ length: 30 }, (_, index) =>
+                makeFlake(true, index % 3 === 0),
+            );
         };
 
         const tick = () => {
@@ -89,20 +139,33 @@ function FallingSnow() {
                     y: flake.y + flake.speed,
                     phase: flake.phase + 0.008,
                     x: flake.x + Math.sin(flake.phase) * flake.sway,
+                    rotation: flake.rotation + flake.spin,
                 };
-                if (next.y > height + 6) return makeFlake(false);
-                ctx.beginPath();
-                ctx.ellipse(
-                    next.x,
-                    next.y,
-                    next.radius,
-                    next.radius * next.squash,
-                    next.phase,
-                    0,
-                    Math.PI * 2,
-                );
-                ctx.fillStyle = `rgba(153, 153, 153, ${next.opacity})`;
-                ctx.fill();
+                if (next.y > height + 10) return makeFlake(false, flake.crystal);
+                if (next.crystal) {
+                    ctx.save();
+                    ctx.translate(next.x, next.y);
+                    ctx.rotate(next.rotation);
+                    ctx.scale(next.radius, next.radius);
+                    ctx.lineWidth = 1.1 / next.radius;
+                    ctx.lineCap = "round";
+                    ctx.strokeStyle = `rgba(176, 186, 200, ${next.opacity})`;
+                    ctx.stroke(crystal);
+                    ctx.restore();
+                } else {
+                    ctx.beginPath();
+                    ctx.ellipse(
+                        next.x,
+                        next.y,
+                        next.radius,
+                        next.radius * next.squash,
+                        next.phase,
+                        0,
+                        Math.PI * 2,
+                    );
+                    ctx.fillStyle = `rgba(153, 153, 153, ${next.opacity})`;
+                    ctx.fill();
+                }
                 return next;
             });
             raf = requestAnimationFrame(tick);
