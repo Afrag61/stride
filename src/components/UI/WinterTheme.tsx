@@ -63,7 +63,7 @@ function FallingSnow() {
         const makeFlake = (anywhere: boolean): Flake => ({
             x: Math.random() * width,
             y: anywhere ? Math.random() * height : -6,
-            radius: random(1, 2),
+            radius: random(1.5, 2.75),
             // 7-14 seconds to fall one screen height.
             speed: height / (random(7, 14) * 60),
             phase: Math.random() * Math.PI * 2,
