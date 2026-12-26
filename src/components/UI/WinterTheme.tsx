@@ -1,53 +1,28 @@
 "use client";
 
-import {
-    createContext,
-    useContext,
-    useEffect,
-    useRef,
-    useState,
-    type ReactNode,
-} from "react";
-import { Snowflake } from "lucide-react";
+import { useEffect, useRef, type ReactNode } from "react";
 
 /**
- * Winter theme: light falling snow across the whole site, with a simple
- * on/off toggle (default on). About a third of the flakes are hexagonal
- * snow crystals mixed in among the round ones. No accumulated snow
- * anywhere; the existing design, colors, and layout are unchanged.
+ * Winter theme: light falling snow across the whole site, always on.
+ * About a third of the flakes are hexagonal snow crystals mixed in
+ * among the round ones. No accumulated snow anywhere; the existing
+ * design, colors, and layout are unchanged.
  */
-const WinterThemeContext = createContext(true);
-
 export function WinterThemeProvider({ children }: { children: ReactNode }) {
-    const [enabled, setEnabled] = useState(true);
-
     return (
-        <WinterThemeContext.Provider value={enabled}>
+        <>
             {children}
-            {enabled && <FallingSnow />}
-            <button
-                type="button"
-                onClick={() => setEnabled((value) => !value)}
-                aria-pressed={enabled}
-                title={enabled ? "Turn winter theme off" : "Turn winter theme on"}
-                className="fixed bottom-4 right-4 z-[80] flex cursor-pointer items-center gap-2 rounded-full bg-gray-950/85 px-4 py-2.5 text-sm font-semibold text-white shadow-lg backdrop-blur-sm transition-colors hover:bg-gray-950"
-            >
-                <Snowflake className="h-4 w-4" />
-                Winter {enabled ? "On" : "Off"}
-            </button>
-        </WinterThemeContext.Provider>
+            <FallingSnow />
+        </>
     );
 }
 
 /**
  * Temporary Christmas decoration: a frosty edge around the whole
  * viewport. Rendered once in the root layout; remove that one line
- * (and this component) to take it away. Follows the winter toggle,
- * so turning the theme off removes it too.
+ * (and this component) to take it away.
  */
 export function FrostyEdge() {
-    const enabled = useContext(WinterThemeContext);
-    if (!enabled) return null;
     return (
         <>
             <style>{`
